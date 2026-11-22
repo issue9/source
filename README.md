@@ -21,7 +21,7 @@ source 模块提供了一些与源码相关的功能
 安装
 ----
 
-```shell
+```bash
 go get github.com/issue9/source
 ```
 
