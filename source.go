@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2020-2024 caixw
+// SPDX-FileCopyrightText: 2020-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -102,7 +102,7 @@ func DumpStack(w io.Writer, skip int, ignoreRuntime bool, msg ...any) {
 	pc = pc[:n]
 	frames := runtime.CallersFrames(pc)
 
-	buf := errwrap.Writer{Writer: w}
+	buf := errwrap.Writer[io.Writer]{Writer: w}
 	buf.Println(msg...)
 	for {
 		frame, more := frames.Next()

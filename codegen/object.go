@@ -25,17 +25,17 @@ func GoDefine(t reflect.Type, m map[reflect.Type]string, c func(*reflect.StructF
 		t = t.Elem()
 	}
 
-	buf := &errwrap.Buffer{}
+	buf := errwrap.NewBytesBuffer()
 	goDefine(buf, 0, t, m, c, unexported, false)
-	s := buf.String()
+	s := buf.Writer.String()
 
 	if strings.HasPrefix(s, "struct {") { // 结构可能由于 m 的关系返回一个非结构体的类型定义，所以只能由开头是否为 struct { 判断是否为结构体。
 		return "type " + t.Name() + " " + s
 	}
-	return buf.String()
+	return buf.Writer.String()
 }
 
-func goDefine(buf *errwrap.Buffer, indent int, t reflect.Type, m map[reflect.Type]string, c func(*reflect.StructField) string, unexported, anonymous bool) {
+func goDefine(buf *errwrap.BytesBuffer, indent int, t reflect.Type, m map[reflect.Type]string, c func(*reflect.StructField) string, unexported, anonymous bool) {
 	if len(m) > 0 {
 		if s, found := m[t]; found {
 			buf.WString(s)
