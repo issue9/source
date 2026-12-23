@@ -45,6 +45,10 @@ func TestPkgSourceDir(t *testing.T) {
 	dir, err = PkgSourceDir("github.com/issue9/source", "./testdata/go.mod", true)
 	a.NotError(err).FileExists(dir)
 
+	dir, err = PkgSourceDir("github.com/issue9/source/codegen", "./testdata/go.mod", true)
+	a.NotError(err).FileExists(dir).
+		True(strings.HasSuffix(filepath.ToSlash(dir), "source/codegen"), dir)
+
 	// not exist
 
 	dir, err = PkgSourceDir("github.com/issue9/not-exists", "./testdata/go.mod", true)

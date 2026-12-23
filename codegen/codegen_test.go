@@ -29,6 +29,9 @@ func TestDumpFromTemplate(t *testing.T) {
 	const file = "./tpl1.g"
 	const tpl = "var x={{.X}}"
 
+	a.Error(DumpFromTemplate(file, "{{.X", nil, fs.ModePerm))
+	a.FileNotExists(file)
+
 	a.NotError(DumpFromTemplate(file, tpl, struct{ X int }{X: 1}, fs.ModePerm))
 	content, err := os.ReadFile(file)
 	a.NotError(err)

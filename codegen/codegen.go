@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2020-2024 caixw
+// SPDX-FileCopyrightText: 2020-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -7,11 +7,17 @@ package codegen
 
 import (
 	"bytes"
+	"fmt"
 	"go/format"
 	"io/fs"
 	"os"
 	"text/template"
 )
+
+// FileHeader 返回一个适用 Go 语言的警告文件头内容
+func FileHeader(name string) string {
+	return fmt.Sprintf("// 当前文件由 %s 生成，请勿手动编辑！\n\n", name)
+}
 
 // Dump 格式化并输出 Go 源码到 path
 func Dump(path string, content []byte, mode fs.FileMode) error {
@@ -26,7 +32,7 @@ func Dump(path string, content []byte, mode fs.FileMode) error {
 func DumpFromTemplate(path, tpl string, data any, mode fs.FileMode) error {
 	t, err := template.New("codegen").Parse(tpl)
 	if err != nil {
-		return nil
+		return err
 	}
 
 	buf := &bytes.Buffer{}

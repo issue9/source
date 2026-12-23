@@ -106,11 +106,9 @@ func DumpStack(w io.Writer, skip int, ignoreRuntime bool, msg ...any) {
 
 	buf := errwrap.Writer[io.Writer]{Writer: w}
 	buf.Println(msg...)
-	for {
-		frame, more := frames.Next()
-		if !more {
-			break
-		}
+	for more := true; more; {
+		var frame runtime.Frame
+		frame, more = frames.Next()
 
 		if ignoreRuntime && strings.Contains(frame.File, "runtime/") {
 			continue
