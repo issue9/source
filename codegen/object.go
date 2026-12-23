@@ -12,21 +12,23 @@ import (
 	"github.com/issue9/errwrap"
 )
 
+type CommentFunc = func(*reflect.StructField) string
+
 // GoDefine 返回对象 v 在 Go 源码中的定义方式
 //
 // 对于结构类型会自动展开。
 //
 // t 需要转换的类型；
-// m 需要特殊定义的类型，可以为空；
-// c 为对象的字段生成注释，可以为空；
+// fieldTypes 指定自定义的类型内容，可以为空；
+// comment 为对象的字段生成注释，可以为空；
 // unexported 是否导出小写字段；
-func GoDefine(t reflect.Type, m map[reflect.Type]string, c func(*reflect.StructField) string, unexported bool) string {
+func GoDefine(t reflect.Type, fieldTypes map[reflect.Type]string, comment CommentFunc, unexported bool) string {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 
 	buf := errwrap.NewBytesBuffer()
-	goDefine(buf, 0, t, m, c, unexported, false)
+	goDefine(buf, 0, t, fieldTypes, comment, unexported, false)
 	s := buf.Writer.String()
 
 	if strings.HasPrefix(s, "struct {") { // 结构可能由于 m 的关系返回一个非结构体的类型定义，所以只能由开头是否为 struct { 判断是否为结构体。
@@ -35,7 +37,10 @@ func GoDefine(t reflect.Type, m map[reflect.Type]string, c func(*reflect.StructF
 	return buf.Writer.String()
 }
 
-func goDefine(buf *errwrap.BytesBuffer, indent int, t reflect.Type, m map[reflect.Type]string, c func(*reflect.StructField) string, unexported, anonymous bool) {
+func goDefine(
+	buf *errwrap.BytesBuffer,
+	indent int, t reflect.Type, m map[reflect.Type]string, c CommentFunc, unexported, anonymous bool,
+) {
 	if len(m) > 0 {
 		if s, found := m[t]; found {
 			buf.WString(s)
