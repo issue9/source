@@ -92,6 +92,8 @@ func Stack(skip int, ignoreRuntime bool, msg ...any) string {
 //
 // ignoreRuntime 表示是否不显示 runtime 下的系统调用信息；
 // msg 表示需要输出的额外信息；
+//
+// NOTE: 如果写入 w 失败会抛出 panic。
 func DumpStack(w io.Writer, skip int, ignoreRuntime bool, msg ...any) {
 	pc := make([]uintptr, 10)
 	n := runtime.Callers(skip, pc)
@@ -116,5 +118,9 @@ func DumpStack(w io.Writer, skip int, ignoreRuntime bool, msg ...any) {
 
 		buf.WString(frame.Function).WByte('\n').
 			WByte('\t').WString(frame.File).WByte(':').WString(strconv.Itoa(frame.Line)).WByte('\n')
+	}
+
+	if buf.Err != nil { // 写入 w 出错
+		panic(buf.Err)
 	}
 }
